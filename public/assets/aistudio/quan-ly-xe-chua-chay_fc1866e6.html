@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý đội xe chữa cháy</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4f1;--card:#fff;--tx:#1d1b1a;--mute:#6b6560;--line:#e3ded8;--red:#c8102e;--ok:#1a7f4b;--warn:#b86e00;--info:#1f5fa8;--bad:#c8102e;--okbg:#e3f4ea;--warnbg:#fdf0d9;--infobg:#e2ecf8;--badbg:#fbe3e6;--water:#2b7de0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171514;--card:#222020;--tx:#f1ede9;--mute:#a39c95;--line:#37332f;--red:#e5334f;--ok:#5fd18f;--warn:#f0b455;--info:#7db4f2;--bad:#ff7389;--okbg:#17301f;--warnbg:#38290f;--infobg:#14283f;--badbg:#3d1920;--water:#5aa2f5}}
+:root[data-theme="dark"]{--bg:#171514;--card:#222020;--tx:#f1ede9;--mute:#a39c95;--line:#37332f;--red:#e5334f;--ok:#5fd18f;--warn:#f0b455;--info:#7db4f2;--bad:#ff7389;--okbg:#17301f;--warnbg:#38290f;--infobg:#14283f;--badbg:#3d1920;--water:#5aa2f5}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--red);color:#fff;padding:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:12px;padding:0}
+header h1{margin:0;font-size:20px}
+header p{margin:0;opacity:.9;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx)}
+input[type=search]{flex:1;min-width:160px}
+button{cursor:pointer;font-weight:600}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+.gh{grid-column:1/-1;margin:10px 0 0;font-size:17px;border-left:4px solid var(--red);padding-left:10px}
+.veh{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vtype{font-weight:700;font-size:15px}
+.plate{align-self:flex-start;background:#fff;color:#111;border:3px solid #111;border-radius:8px;padding:2px 18px;font:800 30px/1.25 'Arial Narrow',Arial,system-ui,sans-serif;letter-spacing:2px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #bbb}
+.st-ok{border-left-color:var(--ok)}.st-info{border-left-color:var(--info)}.st-warn{border-left-color:var(--warn)}.st-bad{border-left-color:var(--bad)}
+.fuel{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.fform{display:flex;gap:6px;flex-wrap:wrap}
+.fform input[type=number]{width:90px;padding:6px 8px;font-size:14px}
+.fform input[type=date]{flex:1;min-width:130px;padding:6px 8px;font-size:14px}
+.fform button{padding:6px 10px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{color:var(--mute);font-size:13px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-info{background:var(--infobg);color:var(--info)}.t-bad{background:var(--badbg);color:var(--bad)}
+.water{background:var(--infobg);border-radius:10px;padding:12px}
+.water .big{font-size:22px;font-weight:700}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%}
+.small{height:8px}
+input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--water)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts select,.acts button{padding:6px 10px;font-size:14px}
+.chk{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+form.add label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:40px 0;grid-column:1/-1}
+.hide{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+.mbox{background:var(--card);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.modal{align-items:center}.mbox{border-radius:16px}}
+.modal.hide{display:none}
+.mbox h2{margin:0;font-size:18px}
+.gl{list-style:none;padding:0;margin:10px 0}
+.gl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gl .nm{flex:1 1 180px}
+.step{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.step button{padding:2px 10px}
+.gl select{padding:5px 8px;font-size:14px}
+.s-ok{border-color:var(--ok);color:var(--ok)}.s-bad{border-color:var(--bad);color:var(--bad)}
+.addg{display:flex;gap:8px}
+.addg input[name=n]{flex:1;min-width:0}
+.addg input[name=q]{width:76px}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:24px 16px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div style="font-size:32px" aria-hidden="true">🚒</div>
+<div><h1>Quản lý đội xe chữa cháy</h1><p>Theo dõi trạng thái, lượng nước, trang thiết bị và kiểm tra từng xe</p></div></div></header>
+
+<main class="wrap">
+<div class="stats" id="stats"></div>
+<div class="bar">
+<input type="search" id="q" placeholder="Tìm biển số hoặc đơn vị…">
+<select id="fs"><option value="">Tất cả trạng thái</option><option>Sẵn sàng</option><option>Đang làm nhiệm vụ</option><option>Bảo dưỡng</option><option>Hỏng hóc</option></select>
+<button class="pri" id="toggleAdd">+ Thêm xe</button>
+</div>
+<div class="panel hide" id="addPanel">
+<form class="add" id="addForm">
+<label>Biển số / số hiệu<input name="plate" required placeholder="VD: 29A-123.45"></label>
+<label>Loại phương tiện<select name="type"></select></label>
+<label>Đơn vị<input name="station" required placeholder="VD: Đội PCCC Cầu Giấy"></label>
+<label>Sức chứa nước (lít, nhập 0 nếu không có)<input name="cap" type="number" min="0" value="5000"></label>
+<label>Dung tích bình nhiên liệu (lít)<input name="fuelcap" type="number" min="1" value="200"></label>
+<label>Hạn bảo dưỡng<input name="next" type="date" required></label>
+<label>&nbsp;<button class="pri" type="submit">Lưu xe</button></label>
+</form>
+</div>
+<div class="grid" id="list"></div>
+</main>
+
+<div class="modal hide" id="modal"><div class="mbox">
+<div class="row"><h2 id="mTitle"></h2><button id="mClose" aria-label="Đóng">✕</button></div>
+<p class="sub" id="mSub"></p>
+<div class="meter"><i id="mBar" style="width:0;background:var(--ok)"></i></div>
+<div class="acts"><button id="mAllOk">Đánh dấu tất cả đạt</button></div>
+<ul class="gl" id="mList"></ul>
+<form class="addg" id="mAdd"><input name="n" required placeholder="Thêm thiết bị…"><input name="q" type="number" min="0" value="1"><button>Thêm</button></form>
+<div class="acts" style="margin-top:12px"><button class="pri" id="mSave">Lưu kết quả kiểm tra</button></div>
+</div></div>
+<footer>Dữ liệu được lưu trên trình duyệt của bạn.</footer>
+
+<script>
+(function(){
+var KEY='pccc-fleet-v4';
+function day(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function L(n){return Number(n).toLocaleString('vi-VN')}
+function fmt(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function daysTo(s){var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-t)/864e5)}
+
+var GROUPS=[['Xe chuyên dụng',['Xe chữa cháy','Xe cứu nạn cứu hộ','Xe thang','Xe trạm bơm','Xe cung cấp chất khí chữa cháy','Xe chở và nạp bình khí thở','Xe hút khói']],['Phương tiện đường thủy',['Tàu chữa cháy','Xuồng chữa cháy','Ca nô chữa cháy','Cấu trúc nổi chữa cháy có động cơ']],['Máy bay và mô tô',['Máy bay chữa cháy','Mô tô chữa cháy']],['Máy bơm',['Máy bơm chữa cháy']]];
+$('addForm').type.innerHTML=GROUPS.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(t){return '<option>'+t+'</option>'}).join('')+'</optgroup>'}).join('');
+
+/* Trang thiết bị mặc định theo loại xe */
+var W=[['Vòi chữa cháy',6],['Lăng chữa cháy',3],['Đầu nối',6],['Chất tạo bọt (lít)',200],['Bình chữa cháy xách tay',4],['Phao cứu sinh',6],['Đèn chiếu sáng sự cố',2]];
+var GEAR={
+'Xe chữa cháy':[['Vòi chữa cháy',8],['Ống hút chữa cháy',3],['Lăng chữa cháy',4],['Đầu nối',8],['Ba chạc',1],['Hai chạc',1],['Bình chữa cháy xách tay',2],['Chất tạo bọt (lít)',200],['Dụng cụ phá dỡ đa năng',1],['Trang phục bảo vệ chuyên dùng',6],['Đèn chiếu sáng sự cố',2]],
+'Xe cứu nạn cứu hộ':[['Kìm cộng lực',1],['Cưa',2],['Búa',2],['Rìu',2],['Xà beng',3],['Dụng cụ phá dỡ đa năng',1],['Thang cứu người',1],['Ống tụt cứu người',1],['Thiết bị dò tìm người bị nạn',1],['Trang phục bảo vệ chuyên dùng',6],['Đèn chiếu sáng sự cố',3]],
+'Xe thang':[['Thang cứu người',1],['Ống tụt cứu người',1],['Vòi chữa cháy',4],['Lăng chữa cháy',2],['Trang phục bảo vệ chuyên dùng',4],['Đèn chiếu sáng sự cố',2]],
+'Xe trạm bơm':[['Máy bơm chữa cháy',1],['Ống hút chữa cháy',6],['Vòi chữa cháy',12],['Ba chạc',2],['Hai chạc',2],['Đầu nối',10]],
+'Xe cung cấp chất khí chữa cháy':[['Chai chứa khí chữa cháy',10],['Khí chữa cháy (kg)',200],['Bột chữa cháy (kg)',100],['Bình chữa cháy CO2',4],['Trang phục bảo vệ chuyên dùng',3]],
+'Xe chở và nạp bình khí thở':[['Bình khí thở',20],['Thiết bị nạp khí',1],['Mặt nạ thở',10],['Trang phục bảo vệ chuyên dùng',4]],
+'Xe hút khói':[['Quạt hút khói',1],['Ống dẫn khói',6],['Đèn chiếu sáng sự cố',2],['Trang phục bảo vệ chuyên dùng',3]],
+'Tàu chữa cháy':W,'Xuồng chữa cháy':W,'Ca nô chữa cháy':W,'Cấu trúc nổi chữa cháy có động cơ':W,
+'Máy bay chữa cháy':[['Chất chữa cháy gốc nước (lít)',3000],['Bình chữa cháy xách tay',2],['Trang phục bảo vệ chuyên dùng',2]],
+'Mô tô chữa cháy':[['Bình chữa cháy xách tay',2],['Lăng chữa cháy mini',1],['Đèn chiếu sáng sự cố',1],['Trang phục bảo vệ chuyên dùng',1]],
+'Máy bơm chữa cháy':[['Ống hút chữa cháy',2],['Vòi chữa cháy',4],['Đầu nối',4],['Nhiên liệu dự phòng (lít)',20]]};
+function gearFor(t){return (GEAR[t]||GEAR['Xe chữa cháy']).map(function(x){return{n:x[0],q:x[1],s:''}})}
+
+var raw=[
+['29A-123.45','Xe chữa cháy','Đội PCCC Cầu Giấy',6000,5400,85,'Sẵn sàng',40],
+['30B-456.78','Xe cứu nạn cứu hộ','Đội PCCC Hoàn Kiếm',1000,1000,60,'Đang làm nhiệm vụ',20],
+['51D-222.33','Xe thang','Đội PCCC Quận 1',0,0,45,'Bảo dưỡng',-5],
+['29C-111.22','Xe trạm bơm','Đội PCCC Long Biên',0,0,70,'Sẵn sàng',60],
+['43C-909.09','Xe cung cấp chất khí chữa cháy','Đội PCCC Hải Châu',0,0,90,'Sẵn sàng',90],
+['30E-333.44','Xe chở và nạp bình khí thở','Đội PCCC Đống Đa',0,0,55,'Sẵn sàng',30],
+['29D-555.66','Xe hút khói','Đội PCCC Thanh Xuân',0,0,25,'Hỏng hóc',12],
+['QN-0101','Tàu chữa cháy','Cảng Quảng Ninh',20000,12000,70,'Sẵn sàng',50],
+['HP-0202','Xuồng chữa cháy','Cảng Hải Phòng',500,500,80,'Sẵn sàng',35],
+['DN-0303','Ca nô chữa cháy','Đội PCCC Sơn Trà',800,200,40,'Đang làm nhiệm vụ',10],
+['SG-0404','Cấu trúc nổi chữa cháy có động cơ','Cảng Sài Gòn',15000,15000,65,'Sẵn sàng',75],
+['VN-FF01','Máy bay chữa cháy','Sân bay Nội Bài',3000,2500,90,'Sẵn sàng',25],
+['29K-7788','Mô tô chữa cháy','Đội PCCC Hoàn Kiếm',50,30,50,'Sẵn sàng',45],
+['MB-001','Máy bơm chữa cháy','Đội PCCC Cầu Giấy',0,0,100,'Sẵn sàng',60]];
+var FUELCAP={'Xe chữa cháy':200,'Xe cứu nạn cứu hộ':120,'Xe thang':200,'Xe trạm bơm':150,'Xe cung cấp chất khí chữa cháy':150,'Xe chở và nạp bình khí thở':120,'Xe hút khói':120,'Tàu chữa cháy':1000,'Xuồng chữa cháy':100,'Ca nô chữa cháy':150,'Cấu trúc nổi chữa cháy có động cơ':800,'Máy bay chữa cháy':3000,'Mô tô chữa cháy':15,'Máy bơm chữa cháy':20};
+var seed=raw.map(function(r,i){var fcap=FUELCAP[r[1]]||200;return{id:i+1,plate:r[0],type:r[1],station:r[2],cap:r[3],water:r[4],fuelCap:fcap,fuelL:Math.round(fcap*r[5]/10)/10,fuelLog:[{d:day(-2),l:Math.round(fcap*0.3)},{d:day(-1),l:Math.round(fcap*0.2)}],status:r[6],next:day(r[7]),gear:gearFor(r[1]),chk:null}});
+var items=load(KEY,seed);
+items.forEach(function(v){if(v.fuelCap==null){v.fuelCap=FUELCAP[v.type]||200;v.fuelL=Math.round(v.fuelCap*(v.fuel||0)/10)/10}if(!v.fuelLog)v.fuelLog=[]});
+var stCls={'Sẵn sàng':'t-ok','Đang làm nhiệm vụ':'t-info','Bảo dưỡng':'t-warn','Hỏng hóc':'t-bad'};
+var stBd={'Sẵn sàng':'st-ok','Đang làm nhiệm vụ':'st-info','Bảo dưỡng':'st-warn','Hỏng hóc':'st-bad'};
+function get(id){return items.filter(function(v){return v.id==id})[0]}
+
+function render(){
+  var r=0,d=0,x=0,w=0;
+  items.forEach(function(v){if(v.status==='Sẵn sàng')r++;else if(v.status==='Đang làm nhiệm vụ')d++;else x++;w+=v.water});
+  $('stats').innerHTML=[['Tổng số phương tiện',items.length],['Sẵn sàng',r],['Đang làm nhiệm vụ',d],['Cần sửa / bảo dưỡng',x],['Tổng lượng nước (lít)',L(w)],['Tổng nhiên liệu (lít)',L(Math.round(items.reduce(function(a,v){return a+v.fuelL},0)))]].map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join('');
+  var q=$('q').value.trim().toLowerCase(),fs=$('fs').value;
+  var f=items.filter(function(v){return(!fs||v.status===fs)&&(!q||(v.plate+' '+v.station+' '+v.type).toLowerCase().indexOf(q)>-1)});
+  var out='',used=[];
+  GROUPS.forEach(function(g){var m=f.filter(function(v){return g[1].indexOf(v.type)>-1});used=used.concat(m);if(m.length)out+='<h2 class="gh">'+g[0]+' ('+m.length+')</h2>'+m.map(card).join('')});
+  var rest=f.filter(function(v){return used.indexOf(v)<0});
+  if(rest.length)out+='<h2 class="gh">Khác ('+rest.length+')</h2>'+rest.map(card).join('');
+  $('list').innerHTML=out||'<div class="empty">Không có xe nào.</div>';
+}
+function card(v){
+  var d=daysTo(v.next),dc=d<0?'t-bad':d<=14?'t-warn':'t-ok',dt=d<0?'Quá hạn '+(-d)+' ngày':'Còn '+d+' ngày';
+  var fp=v.fuelCap?Math.round(v.fuelL/v.fuelCap*100):0,fc=fp<=30?'var(--bad)':fp<=60?'var(--warn)':'var(--ok)';
+  var days={};v.fuelLog.forEach(function(e){days[e.d]=(days[e.d]||0)+e.l});
+  var fl=Object.keys(days).sort().reverse().slice(0,14).map(function(d){return '<li>'+fmt(d)+': <b>+'+L(Math.round(days[d]*10)/10)+' lít</b></li>'}).join('')||'<li>Chưa có lần đổ nào</li>';
+  var opts=Object.keys(stCls).map(function(s){return '<option'+(s===v.status?' selected':'')+'>'+s+'</option>'}).join('');
+  var water;
+  if(v.cap>0){
+    var p=Math.round(v.water/v.cap*100),wc=p<=25?'var(--bad)':p<=50?'var(--warn)':'var(--water)';
+    var note=p<=25?'<span class="tag t-bad">Sắp hết nước</span>':p>=100?'<span class="tag t-ok">Đầy</span>':'';
+    water='<div class="water"><div class="row"><span class="sub">💧 Lượng nước trong xe</span>'+note+'</div>'+
+    '<div class="big">'+L(v.water)+' <span class="sub">/ '+L(v.cap)+' lít ('+p+'%)</span></div>'+
+    '<div class="meter"><i style="width:'+p+'%;background:'+wc+'"></i></div>'+
+    '<input type="range" min="0" max="'+v.cap+'" step="50" value="'+v.water+'" data-w="'+v.id+'" aria-label="Chỉnh lượng nước">'+
+    '<div class="acts"><button data-fill="'+v.id+'">Bơm đầy</button><button data-use="'+v.id+'">Dùng 1.000 lít</button></div></div>';
+  } else water='<div class="water sub">💧 Phương tiện này không có téc nước</div>';
+  var last='<span class="sub">Chưa kiểm tra lần nào</span>';
+  if(v.chk){var c=v.chk,good=c.ok===c.total,cl=good?'t-ok':c.bad?'t-bad':'t-warn';
+    last='<span class="sub">Kiểm tra ngày '+fmt(c.d)+'</span><span class="tag '+cl+'">'+c.ok+'/'+c.total+' đạt</span>'}
+  var g=v.gear.map(function(x){return '<li>'+esc(x.n)+': <b>'+x.q+'</b></li>'}).join('');
+  return '<div class="veh '+stBd[v.status]+'"><div class="vtop"><div class="vtype">'+esc(v.type)+'</div><span class="tag '+stCls[v.status]+'">'+esc(v.status)+'</span></div><div class="plate">'+esc(v.plate)+'</div>'+
+  '<div class="sub">🏢 '+esc(v.station)+'</div>'+water+
+  '<div class="fuel"><div class="row"><span class="sub">⛽ Nhiên liệu</span><span><b>'+L(v.fuelL)+'</b> / '+L(v.fuelCap)+' lít ('+fp+'%)</span></div><div class="meter small"><i style="width:'+fp+'%;background:'+fc+'"></i></div>'+
+  '<div class="fform"><input type="number" min="0" step="any" placeholder="Số lít" data-fl="'+v.id+'" aria-label="Số lít bổ sung"><input type="date" value="'+day(0)+'" data-fd="'+v.id+'" aria-label="Ngày đổ"><button data-fadd="'+v.id+'">+ Bổ sung</button><button data-ffull="'+v.id+'">Đổ đầy</button></div>'+
+  '<details><summary>Lịch sử đổ nhiên liệu theo ngày</summary><ul>'+fl+'</ul></details></div>'+
+  '<div class="chk"><details><summary>🧰 Trang thiết bị trên xe ('+v.gear.length+' hạng mục)</summary><ul>'+g+'</ul></details>'+
+  '<div class="row">'+last+'</div><button class="pri" data-chk="'+v.id+'">🔍 Kiểm tra phương tiện</button></div>'+
+  '<div class="row sub"><span>🔧 Bảo dưỡng: '+fmt(v.next)+'</span><span class="tag '+dc+'">'+dt+'</span></div>'+
+  '<div class="acts"><select data-st="'+v.id+'" aria-label="Trạng thái">'+opts+'</select><button data-svc="'+v.id+'">Đã bảo dưỡng</button><button data-del="'+v.id+'">Xóa</button></div></div>';
+}
+$('list').addEventListener('change',function(e){var id=e.target.getAttribute('data-st');if(!id)return;get(id).status=e.target.value;save();render()});
+$('list').addEventListener('input',function(e){var id=e.target.getAttribute('data-w');if(!id)return;get(id).water=+e.target.value;save()});
+$('list').addEventListener('pointerup',function(e){if(e.target.getAttribute('data-w'))render()});
+$('list').addEventListener('keyup',function(e){if(e.target.getAttribute('data-w'))render()});
+$('list').addEventListener('click',function(e){var t=e.target,v;
+  var a=t.getAttribute('data-del'),b=t.getAttribute('data-fill'),c=t.getAttribute('data-use'),s=t.getAttribute('data-svc'),k=t.getAttribute('data-chk');
+  if(k){openChk(k);return}
+  var fa=t.getAttribute('data-fadd'),ff=t.getAttribute('data-ffull');
+  if(fa||ff){var vv=get(fa||ff),box=t.closest('.veh'),room=Math.round((vv.fuelCap-vv.fuelL)*10)/10,l;
+    if(room<=0){alert('Bình nhiên liệu đã đầy.');return}
+    if(ff){l=room}else{l=parseFloat(box.querySelector('[data-fl]').value);
+      if(!(l>0)){alert('Hãy nhập số lít lớn hơn 0.');return}
+      if(l>room){alert('Bình chỉ chứa thêm được '+room+' lít, hệ thống sẽ ghi '+room+' lít.');l=room}}
+    var dd=box.querySelector('[data-fd]').value||day(0);
+    vv.fuelL=Math.round((vv.fuelL+l)*10)/10;vv.fuelLog.push({d:dd,l:l});save();render();return}
+  if(a){if(!confirm('Xóa phương tiện này khỏi danh sách?'))return;items=items.filter(function(v){return v.id!=a})}
+  else if(b){v=get(b);v.water=v.cap}
+  else if(c){v=get(c);v.water=Math.max(0,v.water-1000)}
+  else if(s){v=get(s);v.next=day(90);if(v.status==='Bảo dưỡng')v.status='Sẵn sàng'}
+  else return;
+  save();render()});
+$('q').addEventListener('input',render);$('fs').addEventListener('change',render);
+$('toggleAdd').onclick=function(){$('addPanel').classList.toggle('hide')};
+$('addForm').addEventListener('submit',function(e){e.preventDefault();var f=e.target,cap=+f.cap.value||0,fcp=+f.fuelcap.value||200;
+  items.unshift({id:Date.now(),plate:f.plate.value.trim(),type:f.type.value,station:f.station.value.trim(),cap:cap,water:cap,fuelCap:fcp,fuelL:fcp,fuelLog:[],status:'Sẵn sàng',next:f.next.value,gear:gearFor(f.type.value),chk:null});
+  save();f.reset();$('addPanel').classList.add('hide');render()});
+
+/* Kiểm tra phương tiện */
+var cur=null;
+function openChk(id){cur=get(id);$('modal').classList.remove('hide');renderChk()}
+function closeChk(){$('modal').classList.add('hide');cur=null;render()}
+function renderChk(){
+  var g=cur.gear,ok=0,bad=0,done=0;
+  g.forEach(function(x){if(x.s)done++;if(x.s==='ok')ok++;if(x.s==='thieu'||x.s==='hong')bad++});
+  $('mTitle').textContent='Kiểm tra: '+cur.plate;
+  $('mSub').textContent=cur.type+' · Đã kiểm '+done+'/'+g.length+' · Đạt '+ok+' · Thiếu/hỏng '+bad;
+  $('mBar').style.width=(g.length?ok/g.length*100:0)+'%';
+  var O=[['','Chưa kiểm'],['ok','Đạt'],['thieu','Thiếu'],['hong','Hỏng']];
+  $('mList').innerHTML=g.map(function(x,j){
+    var cl=x.s==='ok'?'s-ok':(x.s==='thieu'||x.s==='hong')?'s-bad':'';
+    return '<li><span class="nm">'+esc(x.n)+'</span><span class="step"><button data-j="'+j+'" data-d="-1" aria-label="Giảm">−</button><b>'+x.q+'</b><button data-j="'+j+'" data-d="1" aria-label="Tăng">+</button></span>'+
+    '<select class="'+cl+'" data-s="'+j+'" aria-label="Kết quả">'+O.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===x.s?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'+
+    '<button data-x="'+j+'" aria-label="Xóa">✕</button></li>'}).join('')||'<li class="sub">Chưa có thiết bị nào.</li>';
+}
+$('mList').addEventListener('click',function(e){var t=e.target,j=t.getAttribute('data-j'),x=t.getAttribute('data-x');
+  if(j!==null){var it=cur.gear[j];it.q=Math.max(0,it.q+(+t.getAttribute('data-d')))}
+  else if(x!==null){cur.gear.splice(x,1)}else return;
+  save();renderChk()});
+$('mList').addEventListener('change',function(e){var j=e.target.getAttribute('data-s');if(j===null)return;cur.gear[j].s=e.target.value;save();renderChk()});
+$('mAllOk').onclick=function(){cur.gear.forEach(function(x){x.s='ok'});save();renderChk()};
+$('mAdd').addEventListener('submit',function(e){e.preventDefault();var f=e.target;cur.gear.push({n:f.n.value.trim(),q:+f.q.value||0,s:''});f.reset();f.q.value=1;save();renderChk()});
+$('mSave').onclick=function(){var g=cur.gear,ok=0,bad=0;
+  g.forEach(function(x){if(x.s==='ok')ok++;if(x.s==='thieu'||x.s==='hong')bad++});
+  cur.chk={d:day(0),ok:ok,total:g.length,bad:bad};save();closeChk()};
+$('mClose').onclick=closeChk;
+$('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeChk()});
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pccc-kv10-fleet
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0

@@ -1,0 +1,6 @@
+{
+  "name": "Quản lý Đội xe Chữa cháy",
+  "description": "Hệ thống quản lý đội xe chữa cháy với cơ sở dữ liệu SQLite theo dõi trạng thái sẵn sàng, lượng nước, nhiên liệu, bảo dưỡng và kiểm tra trang thiết bị từng phương tiện.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
